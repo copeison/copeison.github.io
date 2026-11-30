@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daybreak</title>
+  <meta name="description" content="Daybreak keeps your VRChat chatbox up to date with the time, your music and its lyrics, your PC's stats or a status of your own. Free, for Windows and Linux.">
+  <meta name="theme-color" content="#070a1a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+
+  <!-- 05:00, night -->
+  <header class="hero s-night" id="top">
+    <div class="stars" aria-hidden="true"></div>
+    <nav class="nav wrap" aria-label="Main">
+      <a class="wordmark" href="#top">Daybreak</a>
+      <ul>
+        <li><a href="#chatbox">Chatbox</a></li>
+        <li><a href="#avatar">Avatar</a></li>
+        <li><a href="#addons">Addons</a></li>
+        <li><a href="#download">Download</a></li>
+      </ul>
+    </nav>
+
+    <div class="hero-body wrap">
+      <div class="hero-copy">
+        <h1>The line of text <em>above your head.</em></h1>
+        <p class="lede">Daybreak keeps your VRChat chatbox up to date with the time, the song you're playing and its lyrics, your PC's stats, or a status of your own. Free, for Windows and Linux.</p>
+        <p class="actions">
+          <a class="button" href="#download">Download Daybreak</a>
+          <a class="quiet-link" href="#addons">or make an addon</a>
+        </p>
+      </div>
+
+      <figure class="stage">
+        <div class="bubble float"><p class="bubble-text" id="hero-bubble"></p></div>
+        <figcaption class="mono caption"><span class="dot" aria-hidden="true"></span> live · <span id="hero-count">0</span> / 144 · that's your real time</figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <div class="band b-night-violet"><span class="mono stamp wrap">05:21</span></div>
+
+  <!-- 05:30, blue hour -->
+  <section class="s-violet" id="chatbox" aria-labelledby="chatbox-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="chatbox-title">Pick what goes in it.</h2>
+        <p>Turn modules on, put them in the order you like, and Daybreak joins them into one message. It sends at most once every 1.5 seconds so VRChat never throttles you, and a new lyric line goes out the moment it's sung.</p>
+
+        <ol class="modules" id="modules"></ol>
+      </div>
+
+      <div class="preview">
+        <div class="preview-head">
+          <span>Preview</span>
+          <span class="mono" id="composer-count">0 / 144</span>
+        </div>
+        <div class="preview-stage">
+          <div class="bubble"><p class="bubble-text" id="composer-bubble"></p></div>
+        </div>
+        <label class="afk">
+          <input type="checkbox" id="afk-toggle">
+          <span>Pretend I've gone AFK</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <div class="band b-violet-coral"><span class="mono stamp wrap">05:48</span></div>
+
+  <!-- 06:00, dawn -->
+  <section class="s-coral" id="avatar" aria-labelledby="avatar-title">
+    <div class="wrap split split-flip">
+      <div>
+        <h2 id="avatar-title">Every parameter, one click away.</h2>
+        <p>Daybreak lists every parameter on the avatar you're wearing, sorted into folders by name, with a switch, number box or slider for each. Use the list, or a ring like the one in game.</p>
+        <p>Rename anything and it stays renamed for that avatar. Save how you look right now as a preset, put it back on later, or send it to a friend as a file.</p>
+
+        <div class="presets" role="group" aria-label="Try a preset">
+          <span class="mono presets-label">presets</span>
+          <button type="button" data-preset="rainy">Rainy day</button>
+          <button type="button" data-preset="cosy">Cosy</button>
+          <button type="button" data-preset="bare">Nothing on</button>
+        </div>
+      </div>
+
+      <div class="radial-wrap">
+        <svg class="radial" id="radial" viewBox="0 0 360 360" role="group" aria-label="Avatar menu"></svg>
+        <ol class="log mono" id="log" aria-label="Parameter changes" aria-live="polite"></ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="band b-coral-amber"><span class="mono stamp wrap">06:09</span></div>
+
+  <!-- 06:15, sunrise -->
+  <section class="s-amber" aria-labelledby="share-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="share-title">Plays well with your other apps.</h2>
+        <p>Face tracking, OSC tools, whatever else you run. Daybreak finds VRChat through OSCQuery and gets a port of its own, so nothing fights over 9001.</p>
+      </div>
+      <pre class="ports mono" aria-label="VRChat sends to VRCFaceTracking on 9001 and to Daybreak on a port of its own"><span class="faint">VRChat</span>
+ ├── :9001  ──▶  VRCFaceTracking
+ └── :<b>auto</b>  ──▶  Daybreak   <span class="faint">found through OSCQuery</span></pre>
+    </div>
+  </section>
+
+  <div class="band b-amber-pale"><span class="mono stamp wrap">06:27</span></div>
+
+  <!-- 06:40, morning -->
+  <section class="s-pale" id="addons" aria-labelledby="addons-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="addons-title">Make it do something new.</h2>
+        <p>Addons are chatbox modules and pages that anyone can make with the Daybreak SDK. It's MIT licensed, so share what you make however you like.</p>
+        <p>Addons stay off until you allow them in Settings, and each one asks before it loads for the first time.</p>
+        <pre class="shell mono"><span class="faint">$</span> dotnet new install Daybreak.Templates
+<span class="faint">$</span> dotnet new daybreak-addon -n Weather</pre>
+      </div>
+
+      <figure class="code">
+        <figcaption class="mono">WeatherModule.cs</figcaption>
+<pre class="mono"><code><span class="k">public class</span> <span class="t">WeatherModule</span> : <span class="t">ChatModule</span>
+{
+    <span class="k">public override string</span> Id <span class="k">=></span> <span class="s">"you.weather.now"</span>;
+    <span class="k">public override string</span> Name <span class="k">=></span> <span class="s">"Weather"</span>;
+    <span class="k">public override string</span> Description <span class="k">=></span>
+        <span class="s">"What it's like outside."</span>;
+
+    <span class="c">// called a few times a second, keep it quick</span>
+    <span class="k">public override string</span>? GetText() <span class="k">=></span>
+        <span class="s">$"☁️ {</span>latest<span class="s">}"</span>;
+}</code></pre>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 06:52, sun's up -->
+  <section class="s-sky" id="download" aria-labelledby="download-title">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="wrap download">
+      <h2 id="download-title">Good morning.</h2>
+      <p>Daybreak is free. Start VRChat with OSC on, open Daybreak, press Start.</p>
+      <ul class="downloads">
+        <!-- TODO: real download links -->
+        <li><a class="button" href="#" data-todo="windows">Windows <span>x64</span></a></li>
+        <li><a class="button button-ghost" href="#" data-todo="linux">Linux <span>x64</span></a></li>
+      </ul>
+      <p class="nix mono">on NixOS: <code>nix run github:copeison/daybreak-next</code></p>
+    </div>
+
+    <footer class="footer wrap">
+      <p>Made with ♡ by unison &amp; Vali. Inspired by MagicChatbox.</p>
+      <p>Daybreak isn't made by or affiliated with VRChat Inc.</p>
+    </footer>
+  </section>
+
+</body>
+</html>
