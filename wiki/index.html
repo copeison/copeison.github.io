@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- Built by tools/build-wiki.mjs from the daybreak-docs repo. Edit the docs, not this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daybreak SDK · Daybreak wiki</title>
+  <meta name="description" content="Build your own addons for Daybreak, the VRChat OSC app, in C#.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/wiki.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="topbar">
+    <a class="wordmark" href="../index.html">Daybreak</a>
+    <span class="label">wiki</span>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#download">Download</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="Wiki">
+      <ul>
+        <li class="here"><a href="index.html" aria-current="page">Overview</a>
+          <ul class="toc"><li><a href="#what-an-addon-can-do">What an addon can do</a></li><li><a href="#pages">Pages</a></li><li><a href="#license">License</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#versioning">Versioning</a></li></ul></li>
+        <li><a href="addons.html">Addons</a></li>
+        <li><a href="chatbox-modules.html">Chatbox modules</a></li>
+        <li><a href="addon-pages.html">Addon pages</a></li>
+        <li><a href="host-api.html">Host API</a></li>
+        <li><a href="example-addon.html">Example addon</a></li>
+      </ul>
+    </nav>
+
+    <main class="doc" id="content">
+<h1>Daybreak SDK</h1>
+<p>Build your own addons for Daybreak, the VRChat OSC app, in C#.</p>
+<blockquote>
+<p><strong>Preview.</strong> The SDK is at version 0.1.0 and still changing. Daybreak&#39;s built-in Current time module already runs on it.</p>
+</blockquote>
+<h2 id="what-an-addon-can-do"><a class="anchor" href="#what-an-addon-can-do" aria-hidden="true" tabindex="-1">#</a>What an addon can do</h2>
+<ul>
+<li><strong>Add chatbox modules:</strong> cards on the Chatbox page that each add a line to the chatbox, like the built-in time or now playing modules. See <a href="chatbox-modules.html">Chatbox modules</a>.</li>
+<li><strong>Run its own code</strong> from the moment Daybreak starts, with settings people open from the Addons page. See <a href="addons.html">Addons</a>.</li>
+<li><strong>Add pages</strong> to Daybreak&#39;s sidebar for features beyond the chatbox. See <a href="addon-pages.html">Addon pages</a>.</li>
+</ul>
+<h2 id="pages"><a class="anchor" href="#pages" aria-hidden="true" tabindex="-1">#</a>Pages</h2>
+<ul>
+<li><a href="addons.html">Addons</a>: setting up a project, <code>addon.json</code>, packaging, and what users see</li>
+<li><a href="chatbox-modules.html">Chatbox modules</a>: writing a module, saving its settings, giving it a settings panel</li>
+<li><a href="addon-pages.html">Addon pages</a>: adding your own page to Daybreak&#39;s sidebar</li>
+<li><a href="host-api.html">Host API</a>: what Daybreak gives your code, such as avatar parameters, OSC and AFK state</li>
+<li><a href="example-addon.html">Example addon</a>: a small working addon to copy from</li>
+</ul>
+<h2 id="license"><a class="anchor" href="#license" aria-hidden="true" tabindex="-1">#</a>License</h2>
+<p>The Daybreak SDK is MIT licensed, so you can build, share and sell addons and choose your own license for them. Daybreak itself is not open source: an addon may use the SDK, but not include code from Daybreak.</p>
+<h2 id="requirements"><a class="anchor" href="#requirements" aria-hidden="true" tabindex="-1">#</a>Requirements</h2>
+<ul>
+<li>.NET 10 SDK</li>
+<li>A reference to <code>Daybreak.Sdk</code>. Until it&#39;s published as a NuGet package, reference the project from the Daybreak repo.</li>
+<li>Target <code>net10.0</code>, not a Windows-specific framework, so your addon runs on both Windows and Linux.</li>
+</ul>
+<h2 id="versioning"><a class="anchor" href="#versioning" aria-hidden="true" tabindex="-1">#</a>Versioning</h2>
+<p>The SDK has its own version, separate from Daybreak&#39;s. Until 1.0, any minor version can contain breaking changes. From 1.0 on, only a new major version will break addons.</p>
+<p>Daybreak reads which SDK version your addon was built against straight from your DLL, so there&#39;s nothing to fill in by hand. It compares that with the SDK version it ships with:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Your addon was built with...</th>
+<th>What users see</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The same SDK version, or a compatible older one (same major.minor before 1.0, same major from 1.0)</td>
+<td>Nothing, the addon just loads.</td>
+</tr>
+<tr>
+<td>An older SDK with possible breaking changes</td>
+<td>A warning that the addon was built for an older version of Daybreak and some things might not work.</td>
+</tr>
+<tr>
+<td>A newer SDK than the user&#39;s Daybreak has</td>
+<td>A warning that the addon was built for a newer version of Daybreak and they should update it.</td>
+</tr>
+</tbody></table>
+</div>
+<p>Addons with a warning still load. If one then fails, for example by calling something the SDK no longer has, Daybreak switches it off and tells the user it isn&#39;t compatible, instead of crashing.</p>
+<p>To avoid warnings, build against the newest SDK and release an update when a new minor (before 1.0) or major (from 1.0) SDK version comes out.</p>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <span></span>
+        <a class="next" href="addons.html"><span>Next</span>Addons</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

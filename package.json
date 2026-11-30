@@ -1,0 +1,12 @@
+{
+  "name": "daybreak-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wiki": "node tools/build-wiki.mjs"
+  },
+  "devDependencies": {
+    "highlight.js": "11.12.0",
+    "marked": "18.3.0"
+  }
+}

@@ -315,6 +315,8 @@ section, .hero { position: relative; padding-block: clamp(64px, 10vw, 128px); }
   font-size: 0.85rem;
   overflow-x: auto;
 }
+.more { margin-top: 1.6em; }
+.more a { color: var(--ink-dark); font-weight: 600; text-underline-offset: 4px; }
 .code { margin: 0; border-radius: 18px; background: #1d1424; color: #eadff0; overflow: hidden; box-shadow: 0 24px 60px rgba(80, 40, 20, 0.18); }
 .code figcaption { padding: 12px 20px; font-size: 0.75rem; color: #a897b3; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .code pre { margin: 0; padding: 20px; font-size: 0.82rem; line-height: 1.7; overflow-x: auto; }

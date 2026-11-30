@@ -20,12 +20,26 @@ The demos are made from the real app:
 
 If the app's modules change, update `assets/site.js` to match.
 
+## The wiki
+
+`wiki/` holds the addon docs, built from the Markdown in the daybreak-docs repo so there's one source. Don't edit the HTML there. Change the docs, then rebuild and commit the result:
+
+```
+npm install
+npm run wiki
+```
+
+It reads `../daybreak-docs` by default, or pass another folder: `node tools/build-wiki.mjs path/to/daybreak-docs`. Links between docs pages are rewritten to the wiki's pages, and the example addon gets a page of its own showing its files. The page list and sidebar order are at the top of `tools/build-wiki.mjs`.
+
 ## Files
 
 - `index.html`: the page
 - `assets/site.css`: styles, with each section's sky colour at the top
 - `assets/site.js`: the live chatbox, composer, avatar ring and stars
+- `assets/wiki.css`: the wiki's styles, morning by default and night in dark mode
 - `assets/favicon.svg`: the icon
+- `wiki/`: the built docs pages
+- `tools/build-wiki.mjs`: builds `wiki/` from daybreak-docs
 
 ## Still to do
 

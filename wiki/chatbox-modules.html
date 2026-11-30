@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- Built by tools/build-wiki.mjs from the daybreak-docs repo. Edit the docs, not this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chatbox modules · Daybreak wiki</title>
+  <meta name="description" content="A chatbox module is one card on Daybreak's Chatbox page. An addon can contain any number of them, see Addons for how they get into Daybreak. When it's switched ">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/wiki.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="topbar">
+    <a class="wordmark" href="../index.html">Daybreak</a>
+    <span class="label">wiki</span>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#download">Download</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="Wiki">
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="addons.html">Addons</a></li>
+        <li class="here"><a href="chatbox-modules.html" aria-current="page">Chatbox modules</a>
+          <ul class="toc"><li><a href="#the-smallest-module">The smallest module</a></li><li><a href="#members">Members</a></li><li><a href="#gettext"><code>GetText()</code></a></li><li><a href="#sending-right-away">Sending right away</a></li><li><a href="#settings">Settings</a></li><li><a href="#settings-panel">Settings panel</a></li><li><a href="#starting-and-stopping-work">Starting and stopping work</a></li></ul></li>
+        <li><a href="addon-pages.html">Addon pages</a></li>
+        <li><a href="host-api.html">Host API</a></li>
+        <li><a href="example-addon.html">Example addon</a></li>
+      </ul>
+    </nav>
+
+    <main class="doc" id="content">
+<h1>Chatbox modules</h1>
+<p>A chatbox module is one card on Daybreak&#39;s Chatbox page. An addon can contain any number of them, see <a href="addons.html">Addons</a> for how they get into Daybreak. When it&#39;s switched on, the text it returns becomes one line of the chatbox. Daybreak joins the lines from all enabled modules in the order the user has arranged them, cuts the result to VRChat&#39;s 144-character limit and sends it.</p>
+<h2 id="the-smallest-module"><a class="anchor" href="#the-smallest-module" aria-hidden="true" tabindex="-1">#</a>The smallest module</h2>
+<pre class="code"><code class="language-csharp"><span class="hljs-keyword">using</span> Daybreak.Sdk;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">UptimeModule</span> : <span class="hljs-title">ChatModule</span>
+{
+    <span class="hljs-keyword">private</span> <span class="hljs-keyword">readonly</span> DateTime started = DateTime.Now;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Id =&gt; <span class="hljs-string">&quot;yourname.uptime&quot;</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Name =&gt; <span class="hljs-string">&quot;Uptime&quot;</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Description =&gt; <span class="hljs-string">&quot;How long you&#x27;ve been on.&quot;</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span>? GetText()
+    {
+        <span class="hljs-keyword">var</span> up = DateTime.Now - started;
+        <span class="hljs-keyword">return</span> <span class="hljs-string">$&quot;On for <span class="hljs-subst">{(<span class="hljs-built_in">int</span>)up.TotalHours}</span>h <span class="hljs-subst">{up.Minutes}</span>m&quot;</span>;
+    }
+}</code></pre>
+<h2 id="members"><a class="anchor" href="#members" aria-hidden="true" tabindex="-1">#</a>Members</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>What it&#39;s for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Id</code></td>
+<td>Unique key for the module, used to save its settings. <strong>Never change it</strong> once people use your module, or they lose their settings. Use <code>yourname.addonname.module</code>.</td>
+</tr>
+<tr>
+<td><code>Name</code>, <code>Description</code></td>
+<td>Shown on the module&#39;s card.</td>
+</tr>
+<tr>
+<td><code>GetText()</code></td>
+<td>The module&#39;s line right now, or <code>null</code> to show nothing.</td>
+</tr>
+<tr>
+<td><code>TakeUrgent()</code></td>
+<td>Optional. Return <code>true</code> once to have your change sent straight away.</td>
+</tr>
+<tr>
+<td><code>CreateSettings()</code></td>
+<td>Optional. The content of the module&#39;s settings pop-up.</td>
+</tr>
+<tr>
+<td><code>OnEnabledChanged(bool)</code></td>
+<td>Optional. Called when the module is switched on or off, and once at start-up.</td>
+</tr>
+<tr>
+<td><code>Host</code></td>
+<td>Daybreak&#39;s <a href="host-api.html">host API</a>. Set before any of your code is called.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="gettext"><a class="anchor" href="#gettext" aria-hidden="true" tabindex="-1">#</a><code>GetText()</code></h2>
+<ul>
+<li>It&#39;s called on the UI thread about four times a second, so it must be <strong>fast</strong>. Never wait on the network, disk or a lock in here.</li>
+<li>For anything slow, do the work in the background (start it in <code>OnEnabledChanged(true)</code>), keep the latest result in a field, and return that.</li>
+<li>Return <code>null</code> when there&#39;s nothing to show. The line is then left out, not left blank.</li>
+<li>Use <code>\n</code> for more lines. Every line counts towards the 144 characters shared by all modules, so keep it short.</li>
+</ul>
+<h2 id="sending-right-away"><a class="anchor" href="#sending-right-away" aria-hidden="true" tabindex="-1">#</a>Sending right away</h2>
+<p>Daybreak normally sends at the user&#39;s chosen interval. If your text changes at a moment that matters, like a new lyric line, return <code>true</code> from <code>TakeUrgent()</code> <strong>once</strong> for that change. Daybreak then sends on its next tick, still no faster than once every 1.5 seconds, so VRChat doesn&#39;t throttle the user.</p>
+<pre class="code"><code class="language-csharp"><span class="hljs-keyword">private</span> <span class="hljs-built_in">bool</span> changed;
+
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">bool</span> <span class="hljs-title">TakeUrgent</span>()</span>
+{
+    <span class="hljs-built_in">bool</span> was = changed;
+    changed = <span class="hljs-literal">false</span>;
+    <span class="hljs-keyword">return</span> was;
+}</code></pre>
+<h2 id="settings"><a class="anchor" href="#settings" aria-hidden="true" tabindex="-1">#</a>Settings</h2>
+<p>Derive from <code>ChatModule&lt;TOptions&gt;</code> instead, where <code>TOptions</code> is a plain class of <code>{ get; set; }</code> properties with default values:</p>
+<pre class="code"><code class="language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CountdownOptions</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> Label { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; } = <span class="hljs-string">&quot;Event in&quot;</span>;
+    <span class="hljs-keyword">public</span> DateTime Target { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; } = DateTime.Today.AddDays(<span class="hljs-number">1</span>);
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">CountdownModule</span> : <span class="hljs-title">ChatModule</span>&lt;<span class="hljs-title">CountdownOptions</span>&gt;
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Id =&gt; <span class="hljs-string">&quot;yourname.countdown&quot;</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Name =&gt; <span class="hljs-string">&quot;Countdown&quot;</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Description =&gt; <span class="hljs-string">&quot;Counts down to a time you pick.&quot;</span>;
+
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span>? GetText()
+    {
+        <span class="hljs-keyword">var</span> left = Options.Target - DateTime.Now;
+        <span class="hljs-keyword">return</span> left &lt;= TimeSpan.Zero ? <span class="hljs-literal">null</span> : <span class="hljs-string">$&quot;<span class="hljs-subst">{Options.Label}</span> <span class="hljs-subst">{(<span class="hljs-built_in">int</span>)left.TotalHours}</span>h <span class="hljs-subst">{left.Minutes}</span>m&quot;</span>;
+    }
+}</code></pre>
+<ul>
+<li><code>Options</code> is loaded before your module is used. Change its properties at any time, and Daybreak saves them a moment later on its own.</li>
+<li>Settings are stored as JSON, with property names in camelCase and enums as their names.</li>
+<li>If the saved settings can&#39;t be read, for example after you renamed a property&#39;s type, your module starts from a fresh <code>TOptions</code> instead of failing.</li>
+<li>Adding properties later is safe, because old settings just get the default for the new ones. Renaming or removing a property loses that one value.</li>
+</ul>
+<h2 id="settings-panel"><a class="anchor" href="#settings-panel" aria-hidden="true" tabindex="-1">#</a>Settings panel</h2>
+<p>Return an Avalonia control from <code>CreateSettings()</code> and it&#39;s shown in the module&#39;s settings pop-up. Daybreak builds it fresh each time the pop-up opens, so read the current <code>Options</code> when building it, and write changes straight back.</p>
+<pre class="code"><code class="language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Control? CreateSettings()
+{
+    <span class="hljs-keyword">var</span> label = <span class="hljs-keyword">new</span> TextBox { Text = Options.Label };
+    label.TextChanged += (_, _) =&gt; Options.Label = label.Text ?? <span class="hljs-string">&quot;&quot;</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-keyword">new</span> StackPanel { Spacing = <span class="hljs-number">6</span>, Children = { <span class="hljs-keyword">new</span> TextBlock { Text = <span class="hljs-string">&quot;Label&quot;</span> }, label } };
+}</code></pre>
+<p>Use the same Avalonia version as Daybreak (the SDK brings it in for you). Daybreak&#39;s own styles apply to your controls, so standard controls match the rest of the app without extra work.</p>
+<h2 id="starting-and-stopping-work"><a class="anchor" href="#starting-and-stopping-work" aria-hidden="true" tabindex="-1">#</a>Starting and stopping work</h2>
+<p><code>OnEnabledChanged(true)</code> is called when the user switches your module on, and once at start-up if it was on last time. <code>OnEnabledChanged(false)</code> is called when it&#39;s switched off. Start and stop timers, background loops and network polling here, so a module that&#39;s off costs nothing.</p>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="addons.html"><span>Previous</span>Addons</a>
+        <a class="next" href="addon-pages.html"><span>Next</span>Addon pages</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

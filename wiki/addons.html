@@ -1,0 +1,184 @@
+<!doctype html>
+<!-- Built by tools/build-wiki.mjs from the daybreak-docs repo. Edit the docs, not this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Addons · Daybreak wiki</title>
+  <meta name="description" content="An addon is a folder holding your DLL and an addon.json describing it. Users put the folder in Daybreak's addons folder, turn the addon on from the Addons page ">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/wiki.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="topbar">
+    <a class="wordmark" href="../index.html">Daybreak</a>
+    <span class="label">wiki</span>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#download">Download</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="Wiki">
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li class="here"><a href="addons.html" aria-current="page">Addons</a>
+          <ul class="toc"><li><a href="#project-setup">Project setup</a></li><li><a href="#addonjson">addon.json</a></li><li><a href="#what-daybreak-loads">What Daybreak loads</a></li><li><a href="#the-addon-class">The Addon class</a></li><li><a href="#packaging">Packaging</a></li><li><a href="#what-users-see">What users see</a></li><li><a href="#testing-your-addon">Testing your addon</a></li></ul></li>
+        <li><a href="chatbox-modules.html">Chatbox modules</a></li>
+        <li><a href="addon-pages.html">Addon pages</a></li>
+        <li><a href="host-api.html">Host API</a></li>
+        <li><a href="example-addon.html">Example addon</a></li>
+      </ul>
+    </nav>
+
+    <main class="doc" id="content">
+<h1>Addons</h1>
+<p>An addon is a folder holding your DLL and an <code>addon.json</code> describing it. Users put the folder in Daybreak&#39;s addons folder, turn the addon on from the <strong>Addons</strong> page and restart Daybreak.</p>
+<p>Addons are off in Daybreak by default. Users first have to tick <strong>Allow addons</strong> in Settings, which explains the risks, before the Addons page even appears. Mention that in your install instructions.</p>
+<h2 id="project-setup"><a class="anchor" href="#project-setup" aria-hidden="true" tabindex="-1">#</a>Project setup</h2>
+<p>A normal .NET class library:</p>
+<pre class="code"><code class="language-xml"><span class="hljs-tag">&lt;<span class="hljs-name">Project</span> <span class="hljs-attr">Sdk</span>=<span class="hljs-string">&quot;Microsoft.NET.Sdk&quot;</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">PropertyGroup</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">TargetFramework</span>&gt;</span>net10.0<span class="hljs-tag">&lt;/<span class="hljs-name">TargetFramework</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">Nullable</span>&gt;</span>enable<span class="hljs-tag">&lt;/<span class="hljs-name">Nullable</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ImplicitUsings</span>&gt;</span>enable<span class="hljs-tag">&lt;/<span class="hljs-name">ImplicitUsings</span>&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">PropertyGroup</span>&gt;</span>
+
+  <span class="hljs-tag">&lt;<span class="hljs-name">ItemGroup</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- Daybreak provides the SDK and Avalonia when it runs, so they aren&#x27;t copied into your addon --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">ProjectReference</span> <span class="hljs-attr">Include</span>=<span class="hljs-string">&quot;path\to\Daybreak.Sdk\Daybreak.Sdk.csproj&quot;</span> <span class="hljs-attr">Private</span>=<span class="hljs-string">&quot;false&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ItemGroup</span>&gt;</span>
+
+  <span class="hljs-tag">&lt;<span class="hljs-name">ItemGroup</span>&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">None</span> <span class="hljs-attr">Update</span>=<span class="hljs-string">&quot;addon.json&quot;</span> <span class="hljs-attr">CopyToOutputDirectory</span>=<span class="hljs-string">&quot;PreserveNewest&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;/<span class="hljs-name">ItemGroup</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">Project</span>&gt;</span></code></pre>
+<p>Target plain <code>net10.0</code>. A Windows-only framework such as <code>net10.0-windows</code> won&#39;t load on Linux.</p>
+<h2 id="addonjson"><a class="anchor" href="#addonjson" aria-hidden="true" tabindex="-1">#</a>addon.json</h2>
+<pre class="code"><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;yourname.weather&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Weather&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;author&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;yourname&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;version&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1.0.0&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;The weather where you are, in the chatbox.&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;entry&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Weather.dll&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>yes</td>
+<td>Unique and never changing. Daybreak saves your addon&#39;s settings under it. Use <code>yourname.addonname</code>.</td>
+</tr>
+<tr>
+<td><code>entry</code></td>
+<td>yes</td>
+<td>Your DLL, relative to the addon&#39;s folder.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>no</td>
+<td>Shown on the Addons page. Defaults to the folder name.</td>
+</tr>
+<tr>
+<td><code>author</code></td>
+<td>no</td>
+<td>Shown as &quot;by …&quot; on the Addons page and on your chatbox modules&#39; cards.</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>no</td>
+<td>Your addon&#39;s own version, shown on the Addons page.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>no</td>
+<td>One or two sentences on the Addons page.</td>
+</tr>
+<tr>
+<td><code>platforms</code></td>
+<td>no</td>
+<td><code>[&quot;windows&quot;]</code> or <code>[&quot;linux&quot;]</code> if your addon only works on one. Leave it out if it works on both.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="what-daybreak-loads"><a class="anchor" href="#what-daybreak-loads" aria-hidden="true" tabindex="-1">#</a>What Daybreak loads</h2>
+<p>When your addon is on, Daybreak loads the entry DLL at start-up and looks for public, non-abstract classes with a parameterless constructor:</p>
+<ul>
+<li>every class deriving from <code>ChatModule</code> becomes a chatbox module with its own card (see <a href="chatbox-modules.html">Chatbox modules</a>);</li>
+<li>every class deriving from <code>AddonPage</code> becomes a page in the sidebar (see <a href="addon-pages.html">Addon pages</a>);</li>
+<li>at most one class deriving from <code>Addon</code> becomes your addon&#39;s entry point.</li>
+</ul>
+<p>Chatbox module and page ids must be unique across Daybreak. Prefix them with your addon&#39;s id, like <code>yourname.weather.today</code>. Anything with an id already in use is skipped, with a note in the Log.</p>
+<h2 id="the-addon-class"><a class="anchor" href="#the-addon-class" aria-hidden="true" tabindex="-1">#</a>The Addon class</h2>
+<p>Optional. Use it for setup that isn&#39;t tied to one chatbox module, and for settings that apply to the whole addon:</p>
+<pre class="code"><code class="language-csharp"><span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">WeatherOptions</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-built_in">string</span> City { <span class="hljs-keyword">get</span>; <span class="hljs-keyword">set</span>; } = <span class="hljs-string">&quot;London&quot;</span>;
+}
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">WeatherAddon</span> : <span class="hljs-title">Addon</span>&lt;<span class="hljs-title">WeatherOptions</span>&gt;
+{
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnLoad</span>()</span> =&gt; Host.Log(<span class="hljs-string">$&quot;Weather addon ready for <span class="hljs-subst">{Options.City}</span>&quot;</span>);
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnUnload</span>()</span> { <span class="hljs-comment">/* stop background work */</span> }
+
+    <span class="hljs-comment">// shown when the user presses Configure on the Addons page</span>
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Control? CreateSettings()
+    {
+        <span class="hljs-keyword">var</span> city = <span class="hljs-keyword">new</span> TextBox { Text = Options.City };
+        city.TextChanged += (_, _) =&gt; Options.City = city.Text ?? <span class="hljs-string">&quot;&quot;</span>;
+        <span class="hljs-keyword">return</span> city;
+    }
+}</code></pre>
+<ul>
+<li><code>OnLoad()</code> runs once at start-up, after your settings are loaded and before your chatbox modules and pages are used.</li>
+<li><code>OnUnload()</code> runs when Daybreak closes.</li>
+<li><code>Addon&lt;TOptions&gt;</code> saves <code>Options</code> the same way chatbox modules do. Use plain <code>Addon</code> if you have nothing to save.</li>
+</ul>
+<h2 id="packaging"><a class="anchor" href="#packaging" aria-hidden="true" tabindex="-1">#</a>Packaging</h2>
+<p>Build in Release and zip the output folder: your DLL, <code>addon.json</code>, and any other DLLs your addon needs. Users unzip it into its own folder inside the addons folder:</p>
+<ul>
+<li>Windows: <code>%APPDATA%\daybreak\addons\</code></li>
+<li>Linux: <code>~/.config/daybreak/addons/</code></li>
+</ul>
+<p>The <strong>Open addons folder</strong> button on the Addons page takes them there.</p>
+<h3 id="other-libraries"><a class="anchor" href="#other-libraries" aria-hidden="true" tabindex="-1">#</a>Other libraries</h3>
+<p>Each addon is loaded separately, so two addons can ship different versions of the same library. The exception is any library Daybreak itself uses, such as the SDK, Avalonia, Newtonsoft.Json and Tmds.DBus: Daybreak&#39;s copy is always the one used, so that your addon and Daybreak agree on the types. Build against the same version Daybreak uses.</p>
+<h2 id="what-users-see"><a class="anchor" href="#what-users-see" aria-hidden="true" tabindex="-1">#</a>What users see</h2>
+<ul>
+<li><strong>Addons have to be allowed first.</strong> Until the user ticks <strong>Allow addons</strong> in Settings and confirms a warning about what addons can do, Daybreak doesn&#39;t look at the addons folder at all and the Addons page is hidden. Turning it off again turns every addon off, so each has to be confirmed again later.</li>
+<li><strong>New addons start off.</strong> Turning one on shows a warning that addons can do anything Daybreak can, and to only use addons from people they trust. If Daybreak is running as admin, the warning says your addon would be too.</li>
+<li><strong>A restart is needed</strong> to turn an addon on or off. The Addons page offers a <strong>Restart now</strong> button.</li>
+<li><strong>Version warnings</strong> appear when your addon was built against an older or newer SDK. See <a href="index.html#versioning">Versioning</a>.</li>
+<li><strong>Errors are shown on your card.</strong> If your addon fails to load, or one of your chatbox modules throws, that module is switched off and the message shows in red on the Addons page and in the Log. A page that fails to build shows a short message instead of its content. Daybreak keeps running.</li>
+</ul>
+<h2 id="testing-your-addon"><a class="anchor" href="#testing-your-addon" aria-hidden="true" tabindex="-1">#</a>Testing your addon</h2>
+<ol>
+<li>Build your addon.</li>
+<li>Copy the output into a folder inside the addons folder.</li>
+<li>Start Daybreak. If you haven&#39;t yet, tick <strong>Allow addons</strong> in Settings.</li>
+<li>Turn the addon on on the Addons page, and restart.</li>
+<li>Check the Log page for your <code>Host.Log</code> messages and any errors.</li>
+</ol>
+<p>See the <a href="example-addon.html">example addon</a> for a complete project with an entry point, a setting, a chatbox module and a page.</p>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="index.html"><span>Previous</span>Overview</a>
+        <a class="next" href="chatbox-modules.html"><span>Next</span>Chatbox modules</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

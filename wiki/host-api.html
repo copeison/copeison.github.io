@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- Built by tools/build-wiki.mjs from the daybreak-docs repo. Edit the docs, not this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host API · Daybreak wiki</title>
+  <meta name="description" content="Every chatbox module and Addon class gets an IDaybreakHost in its Host property. It's the only way into Daybreak: your code never sees Daybreak's own classes, s">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/wiki.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="topbar">
+    <a class="wordmark" href="../index.html">Daybreak</a>
+    <span class="label">wiki</span>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#download">Download</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="Wiki">
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="addons.html">Addons</a></li>
+        <li><a href="chatbox-modules.html">Chatbox modules</a></li>
+        <li><a href="addon-pages.html">Addon pages</a></li>
+        <li class="here"><a href="host-api.html" aria-current="page">Host API</a>
+          <ul class="toc"><li><a href="#app-and-game-state">App and game state</a></li><li><a href="#avatar-parameters">Avatar parameters</a></li><li><a href="#events">Events</a></li><li><a href="#sending-osc">Sending OSC</a></li><li><a href="#logging">Logging</a></li></ul></li>
+        <li><a href="example-addon.html">Example addon</a></li>
+      </ul>
+    </nav>
+
+    <main class="doc" id="content">
+<h1>Host API</h1>
+<p>Every chatbox module and <code>Addon</code> class gets an <code>IDaybreakHost</code> in its <code>Host</code> property. It&#39;s the only way into Daybreak: your code never sees Daybreak&#39;s own classes, so addons keep working as the app changes underneath.</p>
+<p>Daybreak calls your module on the UI thread, and everything on the host is safe to use from there. The events below also fire on the UI thread.</p>
+<h2 id="app-and-game-state"><a class="anchor" href="#app-and-game-state" aria-hidden="true" tabindex="-1">#</a>App and game state</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>AppVersion</code></td>
+<td><code>string</code></td>
+<td>Daybreak&#39;s version, like <code>&quot;0.1.0&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>IsOscRunning</code></td>
+<td><code>bool</code></td>
+<td>OSC is running, so values you send reach VRChat.</td>
+</tr>
+<tr>
+<td><code>IsVrchatRunning</code></td>
+<td><code>bool</code></td>
+<td>VRChat is open on this PC.</td>
+</tr>
+<tr>
+<td><code>AvatarId</code></td>
+<td><code>string?</code></td>
+<td>Current avatar&#39;s ID, <code>null</code> until VRChat has reported one.</td>
+</tr>
+<tr>
+<td><code>AvatarName</code></td>
+<td><code>string?</code></td>
+<td>Current avatar&#39;s name, when known.</td>
+</tr>
+<tr>
+<td><code>IsAfk</code></td>
+<td><code>bool</code></td>
+<td>VRChat says the user is AFK.</td>
+</tr>
+<tr>
+<td><code>AfkSince</code></td>
+<td><code>DateTime?</code></td>
+<td>When they went AFK, <code>null</code> when they aren&#39;t.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="avatar-parameters"><a class="anchor" href="#avatar-parameters" aria-hidden="true" tabindex="-1">#</a>Avatar parameters</h2>
+<p>Parameter names are given without the <code>/avatar/parameters/</code> prefix, for example <code>VF69_Feet/Steppies_Right</code>.</p>
+<pre class="code"><code class="language-csharp"><span class="hljs-comment">// read the latest value: bool, int or float</span>
+<span class="hljs-keyword">if</span> (Host.TryGetParameter(<span class="hljs-string">&quot;Hue&quot;</span>, <span class="hljs-keyword">out</span> <span class="hljs-keyword">var</span> <span class="hljs-keyword">value</span>) &amp;&amp; <span class="hljs-keyword">value</span> <span class="hljs-keyword">is</span> <span class="hljs-built_in">float</span> hue)
+    Host.Log(<span class="hljs-string">$&quot;Hue is <span class="hljs-subst">{hue}</span>&quot;</span>);
+
+<span class="hljs-comment">// set one, the value&#x27;s type must match the parameter&#x27;s type on the avatar</span>
+Host.SetParameter(<span class="hljs-string">&quot;Extra/Skirt&quot;</span>, <span class="hljs-literal">true</span>);</code></pre>
+<ul>
+<li><code>SetParameter</code> only accepts <code>bool</code>, <code>int</code> or <code>float</code>, anything else throws. VRChat ignores a value of the wrong type, for example an <code>int</code> sent to a float parameter.</li>
+<li>Only the avatar&#39;s own expression parameters can be set. VRChat&#39;s built-ins like <code>GestureLeft</code> are read-only.</li>
+</ul>
+<h2 id="events"><a class="anchor" href="#events" aria-hidden="true" tabindex="-1">#</a>Events</h2>
+<pre class="code"><code class="language-csharp">Host.ParameterChanged += (name, <span class="hljs-keyword">value</span>) =&gt; { <span class="hljs-comment">/* name without prefix, value bool/int/float */</span> };
+Host.AvatarChanged += () =&gt; { <span class="hljs-comment">/* AvatarId and AvatarName are already updated */</span> };</code></pre>
+<p>Unsubscribe when your module no longer needs them, for example in <code>OnEnabledChanged(false)</code>.</p>
+<h2 id="sending-osc"><a class="anchor" href="#sending-osc" aria-hidden="true" tabindex="-1">#</a>Sending OSC</h2>
+<pre class="code"><code class="language-csharp">Host.SendOsc(<span class="hljs-string">&quot;/input/Jump&quot;</span>, <span class="hljs-number">1</span>);</code></pre>
+<p>Sends any OSC message to VRChat. Arguments can be <code>bool</code>, <code>int</code>, <code>float</code> or <code>string</code>. See VRChat&#39;s OSC documentation for the addresses it accepts. Nothing is sent while OSC is stopped.</p>
+<h2 id="logging"><a class="anchor" href="#logging" aria-hidden="true" tabindex="-1">#</a>Logging</h2>
+<pre class="code"><code class="language-csharp">Host.Log(<span class="hljs-string">&quot;Weather updated&quot;</span>);</code></pre>
+<p>Writes a line to Daybreak&#39;s Log page. Handy for showing users what your module is doing, and for your own debugging.</p>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="addon-pages.html"><span>Previous</span>Addon pages</a>
+        <a class="next" href="example-addon.html"><span>Next</span>Example addon</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Built by tools/build-wiki.mjs from the daybreak-docs repo. Edit the docs, not this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Addon pages · Daybreak wiki</title>
+  <meta name="description" content="An addon page is a page of its own in Daybreak's sidebar, for features that don't fit in the chatbox: a friend list, a stream overlay controller, a parameter wa">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/wiki.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="topbar">
+    <a class="wordmark" href="../index.html">Daybreak</a>
+    <span class="label">wiki</span>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#download">Download</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="Wiki">
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="addons.html">Addons</a></li>
+        <li><a href="chatbox-modules.html">Chatbox modules</a></li>
+        <li class="here"><a href="addon-pages.html" aria-current="page">Addon pages</a>
+          <ul class="toc"><li><a href="#a-page">A page</a></li><li><a href="#members">Members</a></li><li><a href="#building-the-page">Building the page</a></li><li><a href="#live-updates">Live updates</a></li><li><a href="#when-something-goes-wrong">When something goes wrong</a></li></ul></li>
+        <li><a href="host-api.html">Host API</a></li>
+        <li><a href="example-addon.html">Example addon</a></li>
+      </ul>
+    </nav>
+
+    <main class="doc" id="content">
+<h1>Addon pages</h1>
+<p>An addon page is a page of its own in Daybreak&#39;s sidebar, for features that don&#39;t fit in the chatbox: a friend list, a stream overlay controller, a parameter watcher. Pages from addons are listed under an <strong>ADDONS</strong> heading, below Daybreak&#39;s own pages.</p>
+<h2 id="a-page"><a class="anchor" href="#a-page" aria-hidden="true" tabindex="-1">#</a>A page</h2>
+<pre class="code"><code class="language-csharp"><span class="hljs-keyword">using</span> Avalonia.Controls;
+<span class="hljs-keyword">using</span> Daybreak.Sdk;
+
+<span class="hljs-keyword">public</span> <span class="hljs-keyword">class</span> <span class="hljs-title">HelloPage</span> : <span class="hljs-title">AddonPage</span>
+{
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Id =&gt; <span class="hljs-string">&quot;yourname.hello.page&quot;</span>;
+    <span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-built_in">string</span> Name =&gt; <span class="hljs-string">&quot;Hello&quot;</span>;
+
+    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> Control <span class="hljs-title">CreateContent</span>()</span> =&gt;
+        <span class="hljs-keyword">new</span> TextBlock { Text = <span class="hljs-string">$&quot;Hello from Daybreak <span class="hljs-subst">{Host.AppVersion}</span>&quot;</span>, FontSize = <span class="hljs-number">26</span> };
+}</code></pre>
+<p>Daybreak finds every public, non-abstract <code>AddonPage</code> with a parameterless constructor in your addon, the same way it finds chatbox modules.</p>
+<h2 id="members"><a class="anchor" href="#members" aria-hidden="true" tabindex="-1">#</a>Members</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>What it&#39;s for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Id</code></td>
+<td>Unique and never changing. Prefix it with your addon&#39;s id.</td>
+</tr>
+<tr>
+<td><code>Name</code></td>
+<td>Shown in the sidebar. Keep it short, one or two words.</td>
+</tr>
+<tr>
+<td><code>CreateContent()</code></td>
+<td>Builds the page.</td>
+</tr>
+<tr>
+<td><code>OnShown()</code>, <code>OnHidden()</code></td>
+<td>Optional. Called every time the page is opened and every time the user goes to another page.</td>
+</tr>
+<tr>
+<td><code>Host</code></td>
+<td>Daybreak&#39;s <a href="host-api.html">host API</a>, set before any of your code is called.</td>
+</tr>
+</tbody></table>
+</div>
+<h2 id="building-the-page"><a class="anchor" href="#building-the-page" aria-hidden="true" tabindex="-1">#</a>Building the page</h2>
+<ul>
+<li><code>CreateContent()</code> is called <strong>once</strong>, the first time the user opens your page. The same content is shown every time after that, so anything typed into it is still there when they come back.</li>
+<li>The page fills the space to the right of the sidebar. Use layout panels like <code>DockPanel</code> and <code>Grid</code> rather than fixed sizes, because users can resize the window.</li>
+<li>Daybreak&#39;s styles apply to your controls, so standard Avalonia controls match the rest of the app. Daybreak&#39;s own pages use a 26 pt title at the top.</li>
+</ul>
+<h2 id="live-updates"><a class="anchor" href="#live-updates" aria-hidden="true" tabindex="-1">#</a>Live updates</h2>
+<p>Subscribe to host events in <code>OnShown()</code> and unsubscribe in <code>OnHidden()</code>, so your page only does work while it&#39;s on screen:</p>
+<pre class="code"><code class="language-csharp"><span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnShown</span>()</span> =&gt; Host.ParameterChanged += OnParameterChanged;
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnHidden</span>()</span> =&gt; Host.ParameterChanged -= OnParameterChanged;</code></pre>
+<p>The <a href="example-addon.html">example addon</a> has a full page doing this: a live list of the avatar parameters VRChat changes.</p>
+<h2 id="when-something-goes-wrong"><a class="anchor" href="#when-something-goes-wrong" aria-hidden="true" tabindex="-1">#</a>When something goes wrong</h2>
+<p>If <code>CreateContent()</code> throws, Daybreak shows a short message in place of your page. If <code>OnShown()</code> or <code>OnHidden()</code> throws, the error is shown on your addon&#39;s card on the Addons page and in the Log. Daybreak keeps running either way.</p>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="chatbox-modules.html"><span>Previous</span>Chatbox modules</a>
+        <a class="next" href="host-api.html"><span>Next</span>Host API</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>
