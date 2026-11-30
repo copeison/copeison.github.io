@@ -43,6 +43,5 @@ It reads `../daybreak-docs` by default, or pass another folder: `node tools/buil
 
 ## Still to do
 
-- Real download links for Windows and Linux (marked `data-todo` in `index.html`)
 - Check the `nix run` line once the flake's public location is settled
 - An Open Graph image for link previews
