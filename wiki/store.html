@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Built by tools/build-wiki.mjs from the daybreak-docs repo. Edit the docs, not this file. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publishing to the store · Daybreak wiki</title>
+  <meta name="description" content="The Browse tab on Daybreak's Addons page lists addons reviewed by the Daybreak team. People install them with one click instead of unzipping a folder by hand. T">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/wiki.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the page</a>
+  <header class="topbar">
+    <a class="wordmark" href="../index.html">Daybreak</a>
+    <span class="label">wiki</span>
+    <nav aria-label="Site">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#download">Download</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="Wiki">
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="addons.html">Addons</a></li>
+        <li><a href="chatbox-modules.html">Chatbox modules</a></li>
+        <li><a href="addon-pages.html">Addon pages</a></li>
+        <li><a href="host-api.html">Host API</a></li>
+        <li class="here"><a href="store.html" aria-current="page">Publishing to the store</a>
+          <ul class="toc"><li><a href="#requirements">Requirements</a></li><li><a href="#submitting-your-addon">Submitting your addon</a></li><li><a href="#updating-your-addon">Updating your addon</a></li><li><a href="#what-people-see">What people see</a></li><li><a href="#before-you-submit">Before you submit</a></li></ul></li>
+        <li><a href="example-addon.html">Example addon</a></li>
+      </ul>
+    </nav>
+
+    <main class="doc" id="content">
+<h1>Publishing to the store</h1>
+<p>The <strong>Browse</strong> tab on Daybreak&#39;s Addons page lists addons reviewed by the Daybreak team. People install them with one click instead of unzipping a folder by hand. The Browse tab is in Daybreak 0.1.4-beta and newer.</p>
+<p>You don&#39;t upload anything yourself. You point the store at your source code, the Daybreak team reviews it, and the store builds your addon from exactly that code.</p>
+<h2 id="requirements"><a class="anchor" href="#requirements" aria-hidden="true" tabindex="-1">#</a>Requirements</h2>
+<ul>
+<li><strong>Public source on GitHub, or any git host over https.</strong> The store builds your addon from it, so it has to be readable.</li>
+<li><strong>A project that builds with <code>dotnet publish</code></strong> on Linux, with nothing but the .NET 10 SDK. Set it up as in <a href="addons.html#project-setup">Project setup</a>, including <code>EnableDynamicLoading</code>, so the libraries you use end up in the build output.</li>
+<li><strong>An <code>addon.json</code> in the build output</strong> with an <code>id</code>, <code>name</code>, <code>author</code>, <code>version</code> and <code>description</code>. The store shows these on your card. See <a href="addons.html#addonjson">addon.json</a>.</li>
+<li><strong>No code that downloads and runs other code.</strong> The review only covers the code in your repository. An addon that loads code from the internet at runtime, such as plugins or scripts, won&#39;t be accepted.</li>
+</ul>
+<h2 id="submitting-your-addon"><a class="anchor" href="#submitting-your-addon" aria-hidden="true" tabindex="-1">#</a>Submitting your addon</h2>
+<ol>
+<li><p>Push the version you want to publish, and copy its <strong>full</strong> commit hash, all 40 characters.</p>
+</li>
+<li><p>Fork <a href="https://github.com/copeison/daybreak-addons" rel="noopener">daybreak-addons</a> and add a file named after your addon&#39;s id, like <code>addons/yourname.weather.json</code>:</p>
+<pre class="code"><code class="language-json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;source&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;https://github.com/yourname/weather-addon&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;commit&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;3f2c9e1b0a7d4c5e8f6a1b2c3d4e5f6a7b8c9d0e&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;project&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;src/Weather.csproj&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>source</code></td>
+<td>Your repository, over https.</td>
+</tr>
+<tr>
+<td><code>commit</code></td>
+<td>The commit to publish. Only this exact commit is built.</td>
+</tr>
+<tr>
+<td><code>project</code></td>
+<td>Your addon&#39;s <code>.csproj</code>, relative to the root of your repository.</td>
+</tr>
+</tbody></table>
+</div>
+</li>
+<li><p>Open a pull request. A check builds your addon right away, so you can see whether it builds before anyone reviews it.</p>
+</li>
+<li><p>The Daybreak team reads the code at that commit. When the pull request is merged, your addon is built, signed into the store&#39;s list and shows up on the Browse tab within a few minutes.</p>
+</li>
+</ol>
+<p>The <code>id</code> in your <code>addon.json</code> has to match the file name, and the build has to succeed, or the pull request can&#39;t be merged.</p>
+<h2 id="updating-your-addon"><a class="anchor" href="#updating-your-addon" aria-hidden="true" tabindex="-1">#</a>Updating your addon</h2>
+<ol>
+<li>Raise <code>version</code> in your <code>addon.json</code>, and push.</li>
+<li>Open a pull request that changes <code>commit</code> in your file to the new commit.</li>
+</ol>
+<p>Each version is published once and never replaced, so a new commit always needs a new version number. The check fails if you forget.</p>
+<p>People who already have your addon get the new version once Daybreak can update addons from the Browse tab, which comes in a later version of Daybreak.</p>
+<h2 id="what-people-see"><a class="anchor" href="#what-people-see" aria-hidden="true" tabindex="-1">#</a>What people see</h2>
+<ul>
+<li><strong>Your card on the Browse tab</strong> shows your addon&#39;s name, version, author and description, with an <strong>Install</strong> button. Cards for addons that need a newer Daybreak, or a different operating system, say why and can&#39;t be installed.</li>
+<li><strong>Installing doesn&#39;t turn your addon on.</strong> It shows up on the Installed tab switched off. Turning it on shows the same warning as any other addon, then needs a restart. Being in the store means the team reviewed your code. It doesn&#39;t skip the warning, because an addon could still be compromised later.</li>
+<li><strong>The download is checked.</strong> Daybreak only installs the exact file the store built, and refuses anything that doesn&#39;t match. The list of addons is signed by the Daybreak team, and Daybreak won&#39;t use a list without a valid signature.</li>
+</ul>
+<h2 id="before-you-submit"><a class="anchor" href="#before-you-submit" aria-hidden="true" tabindex="-1">#</a>Before you submit</h2>
+<ul>
+<li>Build with <code>dotnet publish -c Release</code> and check the output folder holds your DLL, <code>addon.json</code> and every library you use.</li>
+<li>Install it by hand once and try it, as in <a href="addons.html#testing-your-addon">Testing your addon</a>.</li>
+<li>Make sure <code>version</code> is new and the commit is pushed.</li>
+</ul>
+
+      <nav class="pager" aria-label="Previous and next page">
+        <a class="prev" href="host-api.html"><span>Previous</span>Host API</a>
+        <a class="next" href="example-addon.html"><span>Next</span>Example addon</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

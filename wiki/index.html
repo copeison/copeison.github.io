@@ -32,6 +32,7 @@
         <li><a href="chatbox-modules.html">Chatbox modules</a></li>
         <li><a href="addon-pages.html">Addon pages</a></li>
         <li><a href="host-api.html">Host API</a></li>
+        <li><a href="store.html">Publishing to the store</a></li>
         <li><a href="example-addon.html">Example addon</a></li>
       </ul>
     </nav>
@@ -54,6 +55,7 @@
 <li><a href="chatbox-modules.html">Chatbox modules</a>: writing a module, saving its settings, giving it a settings panel</li>
 <li><a href="addon-pages.html">Addon pages</a>: adding your own page to Daybreak&#39;s sidebar</li>
 <li><a href="host-api.html">Host API</a>: what Daybreak gives your code, such as avatar parameters, OSC and AFK state</li>
+<li><a href="store.html">Publishing to the store</a>: getting your addon onto the Browse tab, and updating it</li>
 <li><a href="example-addon.html">Example addon</a>: a small working addon to copy from</li>
 </ul>
 <h2 id="license"><a class="anchor" href="#license" aria-hidden="true" tabindex="-1">#</a>License</h2>
@@ -61,9 +63,12 @@
 <h2 id="requirements"><a class="anchor" href="#requirements" aria-hidden="true" tabindex="-1">#</a>Requirements</h2>
 <ul>
 <li>.NET 10 SDK</li>
-<li>A reference to <code>Daybreak.Sdk</code>. Until it&#39;s published as a NuGet package, reference the project from the Daybreak repo.</li>
+<li>The <a href="https://www.nuget.org/packages/Daybreak.Sdk" rel="noopener"><code>Daybreak.Sdk</code></a> NuGet package.</li>
 <li>Target <code>net10.0</code>, not a Windows-specific framework, so your addon runs on both Windows and Linux.</li>
 </ul>
+<p>The quickest start is the project template, which sets everything up:</p>
+<pre class="code"><code>dotnet new install Daybreak.Templates
+dotnet new daybreak-addon -n MyAddon</code></pre>
 <h2 id="versioning"><a class="anchor" href="#versioning" aria-hidden="true" tabindex="-1">#</a>Versioning</h2>
 <p>The SDK has its own version, separate from Daybreak&#39;s. Until 1.0, any minor version can contain breaking changes. From 1.0 on, only a new major version will break addons.</p>
 <p>Daybreak reads which SDK version your addon was built against straight from your DLL, so there&#39;s nothing to fill in by hand. It compares that with the SDK version it ships with:</p>

@@ -32,6 +32,7 @@
         <li><a href="chatbox-modules.html">Chatbox modules</a></li>
         <li><a href="addon-pages.html">Addon pages</a></li>
         <li><a href="host-api.html">Host API</a></li>
+        <li><a href="store.html">Publishing to the store</a></li>
         <li><a href="example-addon.html">Example addon</a></li>
       </ul>
     </nav>
@@ -47,11 +48,13 @@
     <span class="hljs-tag">&lt;<span class="hljs-name">TargetFramework</span>&gt;</span>net10.0<span class="hljs-tag">&lt;/<span class="hljs-name">TargetFramework</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">Nullable</span>&gt;</span>enable<span class="hljs-tag">&lt;/<span class="hljs-name">Nullable</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">ImplicitUsings</span>&gt;</span>enable<span class="hljs-tag">&lt;/<span class="hljs-name">ImplicitUsings</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- copies the NuGet packages your addon uses next to its DLL, so Daybreak can load them --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">EnableDynamicLoading</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">EnableDynamicLoading</span>&gt;</span>
   <span class="hljs-tag">&lt;/<span class="hljs-name">PropertyGroup</span>&gt;</span>
 
   <span class="hljs-tag">&lt;<span class="hljs-name">ItemGroup</span>&gt;</span>
-    <span class="hljs-comment">&lt;!-- Daybreak provides the SDK and Avalonia when it runs, so they aren&#x27;t copied into your addon --&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">ProjectReference</span> <span class="hljs-attr">Include</span>=<span class="hljs-string">&quot;path\to\Daybreak.Sdk\Daybreak.Sdk.csproj&quot;</span> <span class="hljs-attr">Private</span>=<span class="hljs-string">&quot;false&quot;</span> /&gt;</span>
+    <span class="hljs-comment">&lt;!-- Daybreak provides the SDK and Avalonia when it runs your addon, so they aren&#x27;t copied into it --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">PackageReference</span> <span class="hljs-attr">Include</span>=<span class="hljs-string">&quot;Daybreak.Sdk&quot;</span> <span class="hljs-attr">Version</span>=<span class="hljs-string">&quot;0.1.1&quot;</span> <span class="hljs-attr">ExcludeAssets</span>=<span class="hljs-string">&quot;runtime&quot;</span> /&gt;</span>
   <span class="hljs-tag">&lt;/<span class="hljs-name">ItemGroup</span>&gt;</span>
 
   <span class="hljs-tag">&lt;<span class="hljs-name">ItemGroup</span>&gt;</span>
@@ -148,17 +151,20 @@
 <li><code>Addon&lt;TOptions&gt;</code> saves <code>Options</code> the same way chatbox modules do. Use plain <code>Addon</code> if you have nothing to save.</li>
 </ul>
 <h2 id="packaging"><a class="anchor" href="#packaging" aria-hidden="true" tabindex="-1">#</a>Packaging</h2>
-<p>Build in Release and zip the output folder: your DLL, <code>addon.json</code>, and any other DLLs your addon needs. Users unzip it into its own folder inside the addons folder:</p>
+<p>The easiest way for people to get your addon is the store: they install it from the <strong>Browse</strong> tab on the Addons page. See <a href="store.html">Publishing to the store</a>.</p>
+<p>You can also share it yourself. Build in Release and zip the output folder: your DLL, <code>addon.json</code>, and any other DLLs your addon needs. Users unzip it into its own folder inside the addons folder:</p>
 <ul>
 <li>Windows: <code>%APPDATA%\daybreak\addons\</code></li>
 <li>Linux: <code>~/.config/daybreak/addons/</code></li>
 </ul>
 <p>The <strong>Open addons folder</strong> button on the Addons page takes them there.</p>
 <h3 id="other-libraries"><a class="anchor" href="#other-libraries" aria-hidden="true" tabindex="-1">#</a>Other libraries</h3>
-<p>Each addon is loaded separately, so two addons can ship different versions of the same library. The exception is any library Daybreak itself uses, such as the SDK, Avalonia, Newtonsoft.Json and Tmds.DBus: Daybreak&#39;s copy is always the one used, so that your addon and Daybreak agree on the types. Build against the same version Daybreak uses.</p>
+<p>Your addon can use NuGet packages such as Discord.Net. Add them with <code>dotnet add package</code> as usual. <code>EnableDynamicLoading</code> in the project makes the build copy them next to your DLL, along with a <code>.deps.json</code> file that lists them. Ship all of it: Daybreak reads the <code>.deps.json</code> to find your libraries, including native ones under <code>runtimes/</code>.</p>
+<p>Each addon is loaded separately, so two addons can ship different versions of the same library. The exception is any library Daybreak itself has, such as the SDK, Avalonia, Newtonsoft.Json and Tmds.DBus: Daybreak&#39;s copy is used when it&#39;s the same version as yours or newer, so your addon and Daybreak agree on the types. If your addon needs a newer version than Daybreak has, your own copy is used instead.</p>
 <h2 id="what-users-see"><a class="anchor" href="#what-users-see" aria-hidden="true" tabindex="-1">#</a>What users see</h2>
 <ul>
 <li><strong>Addons have to be allowed first.</strong> Until the user ticks <strong>Allow addons</strong> in Settings and confirms a warning about what addons can do, Daybreak doesn&#39;t look at the addons folder at all and the Addons page is hidden. Turning it off again turns every addon off, so each has to be confirmed again later.</li>
+<li><strong>Store addons install in one click.</strong> The <strong>Browse</strong> tab lists addons reviewed by the Daybreak team. Installing one puts it on the Installed tab, switched off. See <a href="store.html">Publishing to the store</a>.</li>
 <li><strong>New addons start off.</strong> Turning one on shows a warning that addons can do anything Daybreak can, and to only use addons from people they trust. If Daybreak is running as admin, the warning says your addon would be too.</li>
 <li><strong>A restart is needed</strong> to turn an addon on or off. The Addons page offers a <strong>Restart now</strong> button.</li>
 <li><strong>Version warnings</strong> appear when your addon was built against an older or newer SDK. See <a href="index.html#versioning">Versioning</a>.</li>

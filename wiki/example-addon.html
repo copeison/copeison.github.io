@@ -31,6 +31,7 @@
         <li><a href="chatbox-modules.html">Chatbox modules</a></li>
         <li><a href="addon-pages.html">Addon pages</a></li>
         <li><a href="host-api.html">Host API</a></li>
+        <li><a href="store.html">Publishing to the store</a></li>
         <li class="here"><a href="example-addon.html" aria-current="page">Example addon</a>
           <ul class="toc"><li><a href="#exampleaddoncs">ExampleAddon.cs</a></li><li><a href="#addonjson">addon.json</a></li><li><a href="#exampleaddoncsproj">ExampleAddon.csproj</a></li></ul></li>
       </ul>
@@ -156,11 +157,13 @@
     <span class="hljs-tag">&lt;<span class="hljs-name">TargetFramework</span>&gt;</span>net10.0<span class="hljs-tag">&lt;/<span class="hljs-name">TargetFramework</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">Nullable</span>&gt;</span>enable<span class="hljs-tag">&lt;/<span class="hljs-name">Nullable</span>&gt;</span>
     <span class="hljs-tag">&lt;<span class="hljs-name">ImplicitUsings</span>&gt;</span>enable<span class="hljs-tag">&lt;/<span class="hljs-name">ImplicitUsings</span>&gt;</span>
+    <span class="hljs-comment">&lt;!-- copies the NuGet packages your addon uses next to its DLL, so Daybreak can load them --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">EnableDynamicLoading</span>&gt;</span>true<span class="hljs-tag">&lt;/<span class="hljs-name">EnableDynamicLoading</span>&gt;</span>
   <span class="hljs-tag">&lt;/<span class="hljs-name">PropertyGroup</span>&gt;</span>
 
   <span class="hljs-tag">&lt;<span class="hljs-name">ItemGroup</span>&gt;</span>
-    <span class="hljs-comment">&lt;!-- Daybreak provides the SDK and Avalonia at runtime, so don&#x27;t copy them into the addon --&gt;</span>
-    <span class="hljs-tag">&lt;<span class="hljs-name">ProjectReference</span> <span class="hljs-attr">Include</span>=<span class="hljs-string">&quot;..\..\..\daybreak-next\Daybreak.Sdk\Daybreak.Sdk.csproj&quot;</span> <span class="hljs-attr">Private</span>=<span class="hljs-string">&quot;false&quot;</span> /&gt;</span>
+    <span class="hljs-comment">&lt;!-- Daybreak provides the SDK and Avalonia when it runs your addon, so they aren&#x27;t copied into it --&gt;</span>
+    <span class="hljs-tag">&lt;<span class="hljs-name">PackageReference</span> <span class="hljs-attr">Include</span>=<span class="hljs-string">&quot;Daybreak.Sdk&quot;</span> <span class="hljs-attr">Version</span>=<span class="hljs-string">&quot;0.1.1&quot;</span> <span class="hljs-attr">ExcludeAssets</span>=<span class="hljs-string">&quot;runtime&quot;</span> /&gt;</span>
   <span class="hljs-tag">&lt;/<span class="hljs-name">ItemGroup</span>&gt;</span>
 
   <span class="hljs-tag">&lt;<span class="hljs-name">ItemGroup</span>&gt;</span>
@@ -169,7 +172,7 @@
 <span class="hljs-tag">&lt;/<span class="hljs-name">Project</span>&gt;</span></code></pre>
 
       <nav class="pager" aria-label="Previous and next page">
-        <a class="prev" href="host-api.html"><span>Previous</span>Host API</a>
+        <a class="prev" href="store.html"><span>Previous</span>Publishing to the store</a>
         <span></span>
       </nav>
     </main>

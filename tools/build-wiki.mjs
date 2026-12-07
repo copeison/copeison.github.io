@@ -33,6 +33,7 @@ const pages = [
   { slug: "chatbox-modules", file: "chatbox-modules.md", nav: "Chatbox modules" },
   { slug: "addon-pages", file: "addon-pages.md", nav: "Addon pages" },
   { slug: "host-api", file: "host-api.md", nav: "Host API" },
+  { slug: "store", file: "store.md", nav: "Publishing to the store" },
   { slug: "example-addon", file: null, nav: "Example addon" },
 ];
 
